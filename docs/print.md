@@ -69,12 +69,15 @@ a link to the print file a minute or two after the order email:
    down to about 45 dpi at the smallest it can be sized.
 2. **Upscaling:** that art goes to Topaz on Replicate (its CGI mode, 4x),
    about $0.20 a pair, taking it to about 170–225 dpi at full size. If it
-   fails, the file uses the original art and the email says why.
+   fails, the image model upscales the art itself, about 5x, at about
+   $0.35 a pair. If that fails too, the file uses the original art and the
+   email says why.
 3. **The PDF** (`src/server/sheet.ts`): the art placed exactly as the studio
    previews it, mirrored past its edges as bleed, then the window, the
    marks as vector shapes, and the center marks.
-4. **Delivery:** a download link that doesn't expire. If the PDF can't be
-   built, the email says so instead.
+4. **Delivery:** a download link that doesn't expire, with the models that
+   made the design and upscaled it. If the PDF can't be built, the email
+   says so instead.
 
 ## Open
 

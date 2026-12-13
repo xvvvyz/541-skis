@@ -13,7 +13,7 @@ export interface Env {
   ORDER_COPY?: string;
   CONTACT_EMAIL?: string;
   PRINT: Workflow;
-  // Optional: without it, print files use the art at its original size.
+  // Optional: without it, the image model upscales the art for print files.
   REPLICATE_API_TOKEN?: string;
   UPLOAD_LIMIT: RateLimit;
 }

@@ -7,7 +7,7 @@
 
 import { SIDES, SPOTS } from "../client/decals";
 
-const ARTWORK_RULES = `Tall artwork that fills the whole canvas, edge to edge, like a crop from a larger mural. No words or lettering unless the description asks for them.`;
+const ARTWORK_RULES = `Tall artwork that fills the whole canvas, edge to edge, like a crop from a larger mural, with no border, margin, frame or paper edge round it: the art runs off all four sides. No words or lettering unless the description asks for them.`;
 
 export const paintArt = (description: string) =>
   `${ARTWORK_RULES}\n\nDescription: ${description}`;
@@ -15,6 +15,9 @@ export const paintArt = (description: string) =>
 // A new background in the spirit of a picture the customer attached.
 export const paintFromReference = (description: string) =>
   `Paint new artwork inspired by the attached image, taking its style, colours, patterns and feel as the description says. Don't copy any object's outline, frame, border or product from it: this is a fresh artwork. ${ARTWORK_RULES}\n\nDescription: ${description}`;
+
+// For the print file, when the upscaler can't be used.
+export const ENLARGE = `Upscale this image to a higher resolution. Keep every shape, colour, texture, grain and detail exactly where it is; add nothing, remove nothing, and don't restyle, recompose or crop it.`;
 
 export const editArt = (change: string) =>
   `Edit this artwork: ${change}\nKeep everything else about it the same. It still fills the whole canvas, edge to edge.`;

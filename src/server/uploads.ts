@@ -7,7 +7,7 @@ import { DEFAULT_SKI, SKIS } from "../client/ski";
 import { MIN_WIDTH, spotUpload, type Upload } from "../client/uploads";
 import type { Env } from "./env";
 import { error, toBase64, urlId } from "./http";
-import { ask, CHECK_MODELS } from "./openrouter";
+import { ask, CHECK_MODEL } from "./openrouter";
 import { imageSize } from "./pdf";
 import type { Decal, Plan, PlannedImage, Step } from "./plan";
 import { CAPTION_RULES, CAPTION_SCHEMA } from "./prompt";
@@ -78,7 +78,7 @@ async function caption(env: Env, id: string, bytes: Uint8Array, type: string) {
         type: "image_url",
       },
     ],
-    { models: CHECK_MODELS, schema: CAPTION_SCHEMA, timeout: 20_000 },
+    { model: CHECK_MODEL, schema: CAPTION_SCHEMA, timeout: 20_000 },
   );
   const text = answer?.caption?.trim().slice(0, 200);
   if (text) await env.ART.put(`captions/${id}`, text);

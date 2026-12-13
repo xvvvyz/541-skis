@@ -151,8 +151,24 @@ async function printJob(
     order,
     outlines,
     origin: siteUrl(request).origin,
+    painter: isId(body?.design) ? await painterOf(env, body.design) : null,
     ski: model as SkiId,
     title,
     token: newId(),
   };
+}
+
+// The image model that painted a saved design's art, if it's known: its
+// own, or for a change that kept the art, the design it was changed from.
+async function painterOf(env: Env, design: string) {
+  let id: string | null = design;
+  for (let i = 0; id && i < 20; i++) {
+    const row: { model: string | null; parent: string | null } | null =
+      await env.DB.prepare("SELECT model, parent FROM designs WHERE id = ?")
+        .bind(id)
+        .first();
+    if (!row || row.model) return row?.model ?? null;
+    id = row.parent;
+  }
+  return null;
 }

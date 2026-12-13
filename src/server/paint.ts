@@ -7,7 +7,7 @@ import { spotAspect } from "../client/decals";
 import { DEFAULT_SKI, SKIS } from "../client/ski";
 import type { Env } from "./env";
 import { dataUrl, fromBase64, newId } from "./http";
-import { ask, CHECK_MODELS, paint, type Painted } from "./openrouter";
+import { ask, CHECK_MODEL, paint, type Painted } from "./openrouter";
 import type { Decal, Planned, Step } from "./plan";
 import {
   artCheck,
@@ -61,7 +61,7 @@ function nearestRatio(aspect: number) {
 
 // A check that takes longer than this passes, rather than hold up the
 // design.
-const CHECK_TIME = 12_000;
+const CHECK_TIME = 20_000;
 
 // Whether a check finds the image as it should be. A check that can't be
 // made passes.
@@ -73,7 +73,7 @@ async function looksRight(env: Env, image: string, question: string) {
       { text: question, type: "text" },
       { image_url: { url: image }, type: "image_url" },
     ],
-    { models: CHECK_MODELS, schema: CHECK_SCHEMA, timeout: CHECK_TIME },
+    { model: CHECK_MODEL, schema: CHECK_SCHEMA, timeout: CHECK_TIME },
   );
   return answer?.ok !== false;
 }

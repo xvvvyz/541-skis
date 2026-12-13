@@ -11,13 +11,16 @@ import {
 import type { SkiId } from "../client/ski";
 import { notify } from "./email";
 import type { Env } from "./env";
+import { CHECK_MODEL, IMAGE_MODEL, PLAN_MODEL } from "./openrouter";
 import { buildSheet } from "./sheet";
 import {
   checkUpscale,
+  enlargeArt,
   FACTOR,
   forget,
   save,
   startUpscale,
+  UPSCALER,
   type Check,
 } from "./upscale";
 
@@ -34,11 +37,20 @@ export interface Job {
   title: string;
   // Where the site lives, for the download link.
   origin: string;
+  // The image model that painted the design's art, if it's known. Missing
+  // on prints started before it was passed along.
+  painter?: string | null;
 }
 
 const RETRY = {
   retries: { backoff: "exponential", delay: "10 seconds", limit: 5 },
   timeout: "5 minutes",
+} as const;
+
+// The image model's upscale costs each time it's asked.
+const RETRY_ONCE = {
+  ...RETRY,
+  retries: { ...RETRY.retries, limit: 1 },
 } as const;
 
 export const artKey = (order: string) => `orders/${order}/art.jpg`;
@@ -96,6 +108,7 @@ export class Print extends WorkflowEntrypoint<Env, Job> {
           new URL(`/print/${job.order}/${job.token}`, job.origin).href,
           art.problem &&
             `Art at its original ${print.dpi} dpi: ${art.problem}, so it may print soft.`,
+          models(job.painter, art.upscaler),
         ]
           .filter(Boolean)
           .join("\n\n"),
@@ -104,17 +117,56 @@ export class Print extends WorkflowEntrypoint<Env, Job> {
   }
 }
 
-// The art to print: upscaled when that works, else the original, with what
-// went wrong. Upscaling can make the print sharper, never stop it.
+// The models behind a print, for the email. Which planned and checked a
+// design isn't kept with it, so those are the ones in use now.
+function models(painter: string | null | undefined, upscaler: string) {
+  return [
+    "Models",
+    painter && `Painting: ${painter}`,
+    painter && `Planning: ${PLAN_MODEL}`,
+    painter && `Checking: ${CHECK_MODEL}`,
+    `Upscaling: ${upscaler || "none"}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+// The art to print: upscaled by Topaz when that works, else by the image
+// model, else the original, with what went wrong. Upscaling can make the
+// print sharper, never stop it.
 async function upscale(step: WorkflowStep, env: Env, order: string) {
   const original = artKey(order);
+  const topaz = await withTopaz(step, env, order);
+  if (topaz.key) return { key: topaz.key, problem: "", upscaler: UPSCALER };
+  console.error("no Topaz upscale", order, topaz.problem);
+  try {
+    const key = `orders/${order}/art-enlarged.jpg`;
+    await step.do("upscale with the image model", RETRY_ONCE, () =>
+      enlargeArt(env, original, key),
+    );
+    return { key, problem: "", upscaler: IMAGE_MODEL };
+  } catch (cause) {
+    return {
+      key: original,
+      problem: `${topaz.problem}, and the fallback failed too (${cause})`,
+      upscaler: "",
+    };
+  }
+}
+
+// The art upscaled by Topaz, or why it couldn't be.
+async function withTopaz(
+  step: WorkflowStep,
+  env: Env,
+  order: string,
+): Promise<{ key?: string; problem: string }> {
   const token = env.REPLICATE_API_TOKEN;
-  if (!token) return { key: original, problem: "no upscaler is set up" };
+  if (!token) return { problem: "no upscaler is set up" };
 
   let prediction: { file: string; id: string } | undefined;
   try {
     prediction = await step.do("start upscaling", RETRY, () =>
-      startUpscale(env.ART, token, original),
+      startUpscale(env.ART, token, artKey(order)),
     );
     // Check every 20 seconds, for up to 15 minutes.
     let result: Check = { done: false };
@@ -126,7 +178,6 @@ async function upscale(step: WorkflowStep, env: Env, order: string) {
     }
     if (!result.output) {
       return {
-        key: original,
         problem: result.done
           ? `upscaling failed (${result.error})`
           : "upscaling took too long",
@@ -138,7 +189,7 @@ async function upscale(step: WorkflowStep, env: Env, order: string) {
     );
     return { key, problem: "" };
   } catch (cause) {
-    return { key: original, problem: `upscaling failed (${cause})` };
+    return { problem: `upscaling failed (${cause})` };
   } finally {
     if (prediction) {
       const file = prediction.file;

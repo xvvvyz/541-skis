@@ -3,7 +3,7 @@
 
 import { MIN_SIZE, SIDES, SPOTS, type Layer } from "../client/decals";
 import type { Env } from "./env";
-import { ask, PLAN_MODELS } from "./openrouter";
+import { ask, PLAN_MODEL } from "./openrouter";
 import {
   ACTIONS,
   IMAGE_ACTIONS,
@@ -219,7 +219,7 @@ export async function planDesign(
   for (let attempt = 0; attempt < 2; attempt++) {
     const step = tidy(
       await ask<Step>(env, PLAN_RULES, content, {
-        models: PLAN_MODELS,
+        model: PLAN_MODEL,
         schema: PLAN_SCHEMA,
         timeout: 30_000,
       }),

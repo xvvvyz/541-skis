@@ -103,8 +103,9 @@ export async function order(request: Request, env: Env, ip: string) {
 
   if (job) {
     try {
+      // An order's id can start with a hyphen; a workflow's can't.
       const instance = await env.PRINT.create({
-        id: job.order,
+        id: `print-${job.order}`,
         params: job,
       });
       // It's an RPC handle; let it go now rather than at garbage collection.

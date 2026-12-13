@@ -2,6 +2,7 @@
 // millimetres: x across from its center line, y down from the tip. The
 // preview and the print file both draw from these, so they match.
 
+import { HOOD, HOOD_SIZE } from "./hood";
 import { LOGO, SLANT } from "./logo";
 import { OREGON, OREGON_SIZE } from "./oregon";
 import { RAVEN, RAVEN_SIZE } from "./raven";
@@ -20,9 +21,14 @@ const MARGIN = 0.12; // of the ski's width, each side
 // line: its middle in mm from the tail, and its height.
 const RAVEN_SPOT = { fromTail: 85, height: 40 };
 
-// Oregon, small in the window, printed black on the wood like the window's
-// border: its height in mm.
-const OREGON_HEIGHT = 18;
+// The lines in the windows, printed black on the wood as wide as the
+// window's border and rising out of the lower one: the top of Oregon's
+// border on the left ski and Mt. Hood's skyline on the right. How far across
+// each runs, in mm.
+const WINDOW_LINES = [
+  { across: 64, path: OREGON, size: OREGON_SIZE },
+  { across: 78, path: HOOD, size: HOOD_SIZE },
+];
 
 function multiply(...matrices: Matrix[]): Matrix {
   return matrices.reduce(([a, b, c, d, e, f], [g, h, i, j, k, l]) => [
@@ -124,10 +130,11 @@ export function windowSpan(ski: Ski) {
   return { border: WINDOW.border, from, to: from + WINDOW.width };
 }
 
-// Oregon in the middle of the window on the left ski only, opposite the
-// raven, like a maker's stamp: side is 0 for the left ski, 1 the right.
-export function windowMark(ski: Ski, side: number) {
-  if (side !== 0) return null;
-  const { from, to } = windowSpan(ski);
-  return upright(OREGON, OREGON_SIZE, OREGON_HEIGHT, (from + to) / 2);
+// The line at the foot of a ski's window, like a maker's stamp, with its
+// width in the path's own units. side is 0 for the left ski, 1 the right.
+export function windowLine(ski: Ski, side: number) {
+  const { across, path, size } = WINDOW_LINES[side];
+  const height = (across * size.h) / size.w;
+  const mark = upright(path, size, height, windowSpan(ski).to - height / 2);
+  return { ...mark, width: WINDOW.border / markScale(mark) };
 }

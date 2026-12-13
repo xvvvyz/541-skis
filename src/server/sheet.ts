@@ -2,15 +2,15 @@
 // 13 in wide, tips up, both skis side by side in their own strips, 50 mm
 // past the tip and tail. The art is placed exactly as the studio previews
 // it, the window is left unprinted so the wood shows, edged in black with
-// Oregon in black in the middle, the marks go on top as vector shapes, and
-// center marks help line the print up.
+// Oregon or Mt. Hood drawn in black at the foot of it, the marks go on top
+// as vector shapes, and center marks help line the print up.
 
 import { COLORS } from "../client/colors";
 import {
   markScale,
   marks,
   OUTLINE,
-  windowMark,
+  windowLine,
   windowSpan,
 } from "../client/marks";
 import { placement } from "../client/frame";
@@ -85,26 +85,23 @@ export async function buildSheet(
     }
 
     // The window, unprinted all the way across, with a black border along
-    // both edges and, on the left ski, Oregon in the middle.
+    // both edges and the ski's line at the foot of it.
     const window = windowSpan(ski);
-    const oregon = windowMark(ski, side);
+    const line = windowLine(ski, side);
     ops.push(
       "1 1 1 rg",
       `${left} ${END + window.from} ${STRIP} ${window.to - window.from} re f`,
       "0 0 0 rg",
       `${left} ${END + window.from - window.border} ${STRIP} ${window.border} re f`,
       `${left} ${END + window.to} ${STRIP} ${window.border} re f`,
+      "q",
+      matrix([1, 0, 0, 1, center, END]),
+      matrix(line.matrix),
+      `0 0 0 RG ${line.width} w 1 j 1 J`,
+      pathOps(line.path),
+      "S",
+      "Q",
     );
-    if (oregon) {
-      ops.push(
-        "q",
-        matrix([1, 0, 0, 1, center, END]),
-        matrix(oregon.matrix),
-        pathOps(oregon.path),
-        "f",
-        "Q",
-      );
-    }
 
     const fill = options.marks[side] || COLORS.ink;
     const path = pathOps(mark.path);

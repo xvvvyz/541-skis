@@ -86,7 +86,7 @@ export const SKIS: Record<SkiId, Ski> = {
 // edges. The same on every model: where it sits, in mm from the tail, and the
 // strips across it from edge to edge, as shares of the ski's width.
 export const WINDOW = {
-  border: 1.5,
+  border: 1,
   fromTail: 371.3,
   strips: [
     [0.06, "#7b6a61"],

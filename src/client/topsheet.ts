@@ -11,7 +11,7 @@ import {
   marks,
   OUTLINE,
   TEXTURE,
-  windowMark,
+  windowLine,
   windowSpan,
   type Mark,
 } from "./marks";
@@ -257,8 +257,17 @@ export function addWindow(ski: Ski, sheet: HTMLCanvasElement, side: number) {
   ctx.fillRect(0, y1, sheet.width, border * px);
   ctx.restore();
 
-  const oregon = windowMark(ski, side);
-  if (oregon) drawMark(ctx, oregon, cx, 0, px, { fill: "#000" });
+  // The ski's line, in black.
+  const line = windowLine(ski, side);
+  ctx.save();
+  ctx.translate(cx, 0);
+  ctx.scale(px, px);
+  ctx.transform(...line.matrix);
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.lineWidth = line.width;
+  ctx.strokeStyle = "#000";
+  ctx.stroke(new Path2D(line.path));
+  ctx.restore();
 }
 
 // The topsheets are cut at twice the height, as anything finer only costs

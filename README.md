@@ -36,6 +36,9 @@ bun run deploy
 uv run python -I scripts/outline.py base.ai > src/client/shapes/185.json
 uv run --with pymupdf python -I scripts/outline.py base.pdf > src/client/shapes/193-wide.json
 
+# The right ski's window line, src/client/hood.ts
+uv run --with numpy --with pillow python -I scripts/skyline.py
+
 # The home page's small copies of the example designs
 uv run --with pillow python -I scripts/thumbnails.py
 

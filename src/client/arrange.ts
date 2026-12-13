@@ -803,8 +803,8 @@ export function arranger(
   };
 }
 
-// Each ski's window, with Oregon on the one that has it, drawn once at a
-// good size and scaled.
+// Each ski's window, with its own line, drawn once at a good size and
+// scaled.
 const windows = new Map<string, HTMLCanvasElement>();
 function windowOf(ski: Ski, side: number) {
   const key = `${ski.id}:${side}`;
